@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Factory Stock & Invoice System</title>
+<style>
+body { font-family: Arial; padding: 20px; }
+input, button { padding: 6px; margin: 4px; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+th, td { border: 1px solid black; padding: 6px; text-align: center; }
+h2 { background: #f0f0f0; padding: 6px; }
+</style>
+</head>
+<body>
+
+<h2>📦 Stock Entry</h2>
+Item: <input id="sItem">
+Qty: <input id="sQty" type="number">
+<button onclick="addStock()">Save Stock</button>
+
+<table id="stockTable"></table>
+
+<h2>🚚 Dispatch</h2>
+Item: <input id="dItem">
+Qty: <input id="dQty" type="number">
+<button onclick="dispatch()">Dispatch</button>
+
+<h2>🧾 Invoice</h2>
+Customer: <input id="cust"><br>
+Item: <input id="iItem">
+Qty: <input id="iQty" type="number">
+Rate: <input id="rate" type="number">
+<button onclick="invoice()">Generate</button>
+
+<div id="bill"></div>
+
+<button onclick="window.print()">🖨 Print / Save PDF</button>
+
+<script>
+let stock = JSON.parse(localStorage.getItem("stock")) || {};
+
+function save() {
+  localStorage.setItem("stock", JSON.stringify(stock));
+}
+
+function addStock() {
+  let i = sItem.value;
+  let q = Number(sQty.value);
+  stock[i] = (stock[i] || 0) + q;
+  save(); show();
+}
+
+function dispatch() {
+  let i = dItem.value;
+  let q = Number(dQty.value);
+  if(stock[i] >= q) {
+    stock[i] -= q;
+    save(); show();
+    alert("Dispatched");
+  } else alert("Stock not sufficient");
+}
+
+function show() {
+  stockTable.innerHTML =
+  "<tr><th>Item</th><th>Balance</th></tr>";
+  for(let i in stock)
+    stockTable.innerHTML +=
+    `<tr><td>${i}</td><td>${stock[i]}</td></tr>`;
+}
+
+function invoice() {
+  let t = iQty.value * rate.value;
+  bill.innerHTML = `
+  <h3>INVOICE</h3>
+  Customer: ${cust.value}<br>
+  Item: ${iItem.value}<br>
+  Qty: ${iQty.value}<br>
+  Rate: ₹${rate.value}<br>
+  <b>Total: ₹${t}</b>`;
+}
+
+show();
+</script>
+
+</body>
+</html>
